@@ -861,3 +861,5 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
  .anatomy-hotspot{width:25px;height:25px;font-size:9px}
  .anatomy-parts{gap:0 12px}
 }
+/* Editorial selector: one subtle current-item indicator, no external-link icon. */
+.topic-tab b,.scenario-option b{display:none!important}
