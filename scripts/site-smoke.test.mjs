@@ -87,8 +87,8 @@ assert.equal((insights.match(/href="guides\/[^"]+\.html"/g)||[]).length,10,'Stat
 assert.match(contact,/>General Inquiries</,'General enquiries option');
 for(const page of ['index','expertise','approach','work','insights','about','contact','privacy']){
  const html=readFileSync(page+'.html','utf8');
- assert.match(html,/assets\/site\.js\?v=1100/,'Fresh versioned JavaScript on '+page);
- assert.match(html,/assets\/site\.css\?v=1100/,'Fresh versioned styles on '+page);
+ assert.match(html,/assets\/site\.js\?v=1110/,'Fresh versioned JavaScript on '+page);
+ assert.match(html,/assets\/site\.css\?v=1110/,'Fresh versioned styles on '+page);
 }
 console.log('PASS: syntax, seven anatomy controls, ten guide open/return interactions, consent topics, scenarios, approach stages, mobile-safe delegation and versioned assets.');
 const rippleLabels=['Home','Expertise','Our Approach','About'];
@@ -315,7 +315,7 @@ const workPage=readFileSync('work.html','utf8');
 const workMarkup=workPage.match(/<main\b[^>]*>\s*([\s\S]*?)\s*<\/main>/)[1];
 assert.equal(new vm.Script('renderers.work()').runInContext(context),workMarkup,'Static and enhanced case study match');
 assert.match(workMarkup,/<h2>Popes Road,<br><em>Takanini\.<\/em><\/h2>/);
-assert.match(workMarkup,/Fictional parcel\. The drawing does not depict the Popes Road property/);
+assert.match(workMarkup,/GENERAL METHOD STUDY/);
 assert.doesNotMatch(workMarkup,/170 Popes|190018|5087656|NA119C\/935/i);
 assert.match(workMarkup,/href="contact\.html" data-route="contact">Discuss a similar site/);
 assert.match(expert,/href="work\.html" data-route="work">See the Popes Road case study/);
@@ -325,7 +325,7 @@ console.log('PASS: Our Work case study, fallback markup, fictional drawing, enqu
 for(const [project,asset] of [['kaipara-road','survey'],['sandstone-road','ground']]){
  const card=workMarkup.split('id="'+project+'"')[1].split('</div></section>')[0];
  assert.match(card,/RESOURCE CONSENT APPROVED/);
- assert.match(card,/Fictional study drawing/);
+ assert.match(card,/GENERAL METHOD STUDY/);
  assert.match(readFileSync('assets/work-'+asset+'.svg','utf8'),/<svg[\s\S]*<\/svg>/);
 }
 assert.match(workMarkup,/engaged surveyors/);
@@ -363,7 +363,7 @@ assert.match(css,/gateway-grid/);
 assert.match(homeHtml,/class="home-gateway"/);
 assert.match(homeHtml,/assets\/urban-context\.svg/);
 assert.match(homeHtml,/assets\/built-context\.svg/);
-assert.match(homeHtml,/Conceptual urban imagery/);
+assert.match(homeHtml,/Planning methodology studies/);
 assert.match(homeHtml,/class="home-work/);
 assert.match(homeHtml,/class="home-journal"/);
 for(const page of ['home','expertise','approach','work','insights','about','contact','privacy']){
@@ -381,3 +381,9 @@ assert.match(contact,/class="form-under"/);
 assert.match(contact,/Read our privacy policy/);
 assert.match(readFileSync('privacy.html','utf8'),/Our fonts are hosted with the website/);
 console.log('PASS: new art direction, accessible navigation, persistent content, page parity, native form fallback and no remote fonts/scripts.');
+
+assert.match(expert,/class="editorial-module"/);
+assert.match(expert,/class="anatomy-map"/);
+assert.match(expert,/fill="none" stroke="#222"/);
+assert.match(insights,/class="guide-library"/);
+console.log('PASS: editorial tools and annotated planning drawing.');
