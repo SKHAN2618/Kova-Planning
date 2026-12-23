@@ -1,4 +1,4 @@
-/* KOVA PLANNING CO. / WEBSITE V11.1
+/* KOVA PLANNING CO. / WEBSITE V12.0
  * Brand assets: supplied official KOVA vector artwork, unmodified.
  * No site analytics. Form enquiries are processed by Formspree. Native scrolling and reduced-motion support. Content is maintained for KOVA editorial review.
  */
@@ -812,8 +812,8 @@ function checkKovaFonts(){
   if(!fonts?.load||!root?.dataset)return;
   root.dataset.kovaFonts='loading';
   Promise.all([
-    fonts.load('600 32px "Instrument Sans"','PLANNING FOR AUCKLAND.'),
-    fonts.load('400 16px "Instrument Sans"','Auckland resource consent')
+    fonts.load('400 32px "Hanken Grotesk"','PLANNING FOR AUCKLAND.'),
+    fonts.load('400 16px "Hanken Grotesk"','Auckland resource consent')
   ]).then(results=>{
     root.dataset.kovaFonts=results.every(faces=>faces.length>0)?'ready':'fallback';
   }).catch(()=>{root.dataset.kovaFonts='fallback'});
