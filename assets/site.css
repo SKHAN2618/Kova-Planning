@@ -2227,3 +2227,17 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #70
 .service-overview-grid .service-overview-card,.insights-content .explainer-grid .insight-card{border-bottom:1px solid var(--rule)!important;border-right:0!important}
 @media(min-width:721px){.service-overview-grid .service-overview-card:nth-child(odd),.insights-content .explainer-grid .insight-card:nth-child(odd){border-right:1px solid var(--rule)!important}}
 .insights-content .explainer-grid .insight-card:hover,.insights-content .explainer-grid .insight-card:focus-visible{background:#eaeae1!important}
+
+/* Final contrast normalization: previous dark-hero styles must not leak into the
+   lighter Swiss editorial spreads. Dark spreads are explicitly inverted. */
+main[data-page] .internal-hero:not(.insights-hero):not(.about-hero){background:#eeede7!important;color:#22231f!important}
+main[data-page] .internal-hero:not(.insights-hero):not(.about-hero) .internal-headline h1{color:#22231f!important}
+main[data-page] .internal-hero:not(.insights-hero):not(.about-hero) .internal-headline h1 em{color:#62695b!important}
+main[data-page] .internal-hero:not(.insights-hero):not(.about-hero) .internal-headline p{color:#51564b!important;border-color:#a8ab9c!important}
+main[data-page] .internal-hero:not(.insights-hero):not(.about-hero) :is(.eyebrow-row,.internal-hero-footer){color:#545a4e!important;border-color:#aeb2a4!important}
+main[data-page] :is(.insights-hero,.about-hero){background:#292b25!important;color:#f6f5f0!important}
+main[data-page] :is(.insights-hero,.about-hero) .internal-headline h1{color:#f6f5f0!important}
+main[data-page] :is(.insights-hero,.about-hero) .internal-headline h1 em{color:#b1b6a7!important}
+main[data-page] :is(.insights-hero,.about-hero) .internal-headline p{color:#d8dbd0!important;border-color:#727a69!important}
+main[data-page] :is(.insights-hero,.about-hero) :is(.eyebrow-row,.internal-hero-footer){color:#c5cabb!important;border-color:#5c6556!important}
+.service-overview-grid .service-overview-card>span,.service-overview-grid .service-overview-card b,.service-overview-grid .service-overview-card svg{color:#5d6357!important}
