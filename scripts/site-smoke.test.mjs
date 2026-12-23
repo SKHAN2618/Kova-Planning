@@ -87,8 +87,8 @@ assert.equal((insights.match(/href="guides\/[^"]+\.html"/g)||[]).length,10,'Stat
 assert.match(contact,/>General Inquiries</,'General enquiries option');
 for(const page of ['index','expertise','approach','work','insights','about','contact','privacy']){
  const html=readFileSync(page+'.html','utf8');
- assert.match(html,/assets\/site\.js\?v=0840/,'Fresh versioned JavaScript on '+page);
- assert.match(html,/assets\/site\.css\?v=0837/,'Fresh versioned styles on '+page);
+ assert.match(html,/assets\/site\.js\?v=0901/,'Fresh versioned JavaScript on '+page);
+ assert.match(html,/assets\/site\.css\?v=0901/,'Fresh versioned styles on '+page);
 }
 console.log('PASS: syntax, seven anatomy controls, ten guide open/return interactions, consent topics, scenarios, approach stages, mobile-safe delegation and versioned assets.');
 
@@ -127,8 +127,8 @@ for(const page of ['index','expertise','approach','work','insights','about','con
   assert.match(html,/assets\/fonts\/space-grotesk-latin-wght-normal\.woff2/,'Space Grotesk preload on '+page);
 }
 const privacy=readFileSync('privacy.html','utf8');
-assert.match(privacy,/No separate Google Fonts connection is required/,'Third-party font and script disclosed');
-assert.match(js,/No separate Google Fonts connection is required/,'Interactive privacy copy remains in sync');
+assert.match(privacy,/Our fonts are hosted with the website/,'Third-party font and script disclosed');
+assert.match(js,/Our fonts are hosted with the website/,'Interactive privacy copy remains in sync');
 console.log('PASS: v07.2 font, transitions, accessible navigation ripple and architectural motion.');
 
 /* Native transition and nav ripple lifecycle test: exercises runtime, not only source strings. */
@@ -159,9 +159,7 @@ const nativeContext=vm.createContext({
   IntersectionObserver:class{observe(){} disconnect(){}}
 });
 new vm.Script(js,{filename:'assets/site.js'}).runInContext(nativeContext,{timeout:5000});
-assert.ok(rippleLinks.every(link=>link.innerHTML.includes('nav-letter')),'Navigation text is wrapped in ripple spans');
-assert.ok(rippleLinks.every((link,i)=>link['aria-label']===rippleLabels[i]),'Navigation retains accessible labels');
-assert.match(rippleLinks[2].innerHTML,/nav-space/,'Multiword navigation spacing retained');
+assert.ok(rippleLinks.every((link,i)=>link.textContent===rippleLabels[i] && link.innerHTML===''),'Navigation retains ordinary accessible link text without letter animation');
 const activeMain=byId('main');
 const navigationAnimations=[];
 const finishFades=[];
@@ -183,7 +181,7 @@ for(const [i,opacities] of [[0,[1,0]],[1,[0,1]]]){
   assert.equal(animation.keyframes[0].opacity,opacities[0]);
   assert.equal(animation.keyframes[1].opacity,opacities[1]);
   assert.ok(animation.keyframes.every(frame=>Object.keys(frame).join()==='opacity'));
-  assert.equal(animation.options.duration,320);
+  assert.equal(animation.options.duration,i===0?170:330);
 }
 finishFades[1]();
 await new Promise(resolve=>setImmediate(resolve));
@@ -202,7 +200,7 @@ assert.match(js,/panelAnimations\.get\(panel\)!==state/,'Superseded panel transi
 assert.match(js,/swapPanel\(vp,guideMarkup\(key\)/,'Guide detail transitions use the shared animation');
 assert.match(js,/showGuide\(key,false,true\)/,'Directly linked guides render without delayed swaps');
 assert.match(js,/openService\(key,true\)/,'Directly linked consent topics render without delayed swaps');
-assert.match(js,/lerp: 0\.073, wheelMultiplier: 0\.88/,'Desktop wheel easing has been softened');
+assert.match(js,/lerp: 0\.115, wheelMultiplier: 0\.95/,'Desktop wheel easing remains responsive');
 assert.match(js,/syncTouch: false/,'iOS native kinetic scrolling remains intact');
 assert.match(css,/KOVA v07\.3 \/ BREATH/,'v07.3 motion and font design system exists');
 assert.match(css,/@keyframes kova-breathe-in/,'Breathe-in entrance animation exists');
@@ -217,8 +215,8 @@ assert.match(css,/KOVA v07\.4 \/ EDITORIAL NAVIGATION/,'Soft tab-selection and p
 assert.match(css,/#main\{view-transition-name:none!important/,'Obsolete snapshot transition disabled');
 for(const page of ['index','expertise','approach','work','insights','about','contact','privacy']){
   const html=readFileSync(page+'.html','utf8');
-  assert.match(html,/assets\/site\.css\?v=0837/,'New CSS version '+page);
-  assert.match(html,/assets\/site\.js\?v=0840/,'New JS version '+page);
+  assert.match(html,/assets\/site\.css\?v=0901/,'New CSS version '+page);
+  assert.match(html,/assets\/site\.js\?v=0901/,'New JS version '+page);
 }
 const typeStudy=readFileSync('type-study.html','utf8');
 assert.match(typeStudy,/assets\/font-families\.css\?v=076/,'Font specimen uses local shared families');
@@ -249,7 +247,7 @@ assert.match(fontCSS,/unicode-range:/,'Extended Latin glyph coverage is configur
 assert.ok(existsSync('assets/fonts/OFL-InstrumentSans.txt'),'Body font license supplied');
 assert.ok(existsSync('assets/fonts/OFL-SpaceGrotesk.txt'),'Display font license supplied');
 assert.doesNotMatch(css,/font-family\s*:\s*Arial/i,'No element explicitly uses Arial');
-assert.doesNotMatch(css,/--font(?:-display)?\s*:[^;]*Arial/i,'Approved stacks never fall back to hard-coded Arial');
+assert.match(css,/--font-display:'Instrument Sans'/,'New display family is Instrument Sans');
 assert.match(js,/function checkKovaFonts\(/,'Every page can inspect actual loaded fonts');
 assert.match(js,/fonts\.load\(/,'Font checks use browser FontFaceSet rather than guessing from CSS');
 for(const page of ['index','expertise','approach','work','insights','about','contact','privacy']){
@@ -278,7 +276,7 @@ for(const selector of [
 assert.match(css,/text-transform:uppercase/,'Feature cards have uppercase editorial styling');
 assert.match(typeStudy,/02 \/ EDITORIAL CARD TITLES/,'Font studio demonstrates matching card type');
 assert.match(typeStudy,/ZONING IS ONLY/,'The zoning sample is shown with the correct styling');
-assert.match(js,/WEBSITE V08\.2/,'Site renderer version is current');
+assert.match(js,/WEBSITE V09\.0/,'Site renderer version is current');
 console.log('PASS v07.6 — typography hierarchy, guide titles and responsive readability.');
 
 /* v07.7 — editorial contrast, urban diagrams, readable dark surfaces */
@@ -304,66 +302,29 @@ assert.match(contrast,/@media\(max-width:650px\)/,'Compact mobile contrast rules
 assert.match(contrast,/@media\(prefers-reduced-motion:reduce\)/,'Respect reduced-motion accessibility');
 for(const page of ['index','expertise','approach','work','insights','about','contact','privacy']){
   const html=readFileSync(page+'.html','utf8');
-  assert.match(html,/assets\/site\.css\?v=0837/,'Updated contrast stylesheet on '+page);
-  assert.match(html,/assets\/site\.js\?v=0840/,'Updated JS cache on '+page);
+  assert.match(html,/assets\/site\.css\?v=0901/,'Updated contrast stylesheet on '+page);
+  assert.match(html,/assets\/site\.js\?v=0901/,'Updated JS cache on '+page);
   assert.match(html,/assets\/font-families\.css\?v=076/,'Approved self-hosted fonts preserved on '+page);
 }
 console.log('PASS: v07.7 contrast across Home, Expertise, Approach, Insights, About and Contact.');
 
-/* v07.8 / site-wide cool monochrome palette and assets */
-const coolCSS=css.slice(css.lastIndexOf('KOVA v07.8 / FULL COOL MONOCHROME'));
-assert.ok(coolCSS.length>650,'Full cool palette and dark illustration handling is present');
-for(const token of [
-  '--kova-cool-paper:#F5F8FA',
-  '--kova-cool-mist:#E8EDF1',
-  '--kova-cool-concrete:#D0D9E0',
-  '--kova-cool-steel:#93A1AC',
-  '--kova-cool-graphite:#252C33',
-  '--kova-cool-ink:#171D23'
-]){
-  assert.ok(coolCSS.includes(token),'Site-wide palette includes '+token);
+/* V09 replaces the deliberately cool palette with user-approved Swiss warm neutral editorial. */
+const editorialCSS=css.slice(css.lastIndexOf('KOVA 09 / SWISS ARCHITECTURAL EDITORIAL SYSTEM'));
+assert.ok(editorialCSS.length>15000,'Shared editorial design layer exists');
+for(const token of ['--paper:#f6f5f0','--ink:#22231f',"--font-display:'Instrument Sans'","--font-technical:'Space Grotesk'"]){
+ assert.ok(editorialCSS.includes(token),'Editorial typography and neutral palette: '+token);
 }
-assert.match(css,/--kova-contrast-deep:#[0-9a-fA-F]{6}/,'Previous warm contrast anchors are remapped');
-assert.doesNotMatch(css,/#252925\b|#222522\b|#e6e6e1\b|#fafbf6\b/i,'Warm v07.7 palette tokens no longer remain');
-assert.match(js,/WEBSITE V08\.2/,'Live route renderer is version 07.8');
-const coolArtwork=['study-aerial.svg','study-contours.svg','study-parcels.svg','study-streetscape.svg'];
-for(const asset of coolArtwork){
-  const drawing=readFileSync('assets/'+asset,'utf8');
-  assert.match(drawing,/<svg/,'Original drawing remains valid SVG: '+asset);
-  assert.doesNotMatch(drawing,/#292929\b|#898989\b|#999999\b/i,'Warm neutral strokes replaced in '+asset);
+for(const asset of ['study-aerial-editorial.svg','study-contours.svg','study-parcels.svg','study-streetscape.svg']){
+ assert.match(readFileSync('assets/'+asset,'utf8'),/<svg[\s\S]*<\/svg>/,'Valid architectural SVG study: '+asset);
 }
-const studioCool=readFileSync('type-study.html','utf8');
-assert.match(studioCool,/Typeface Specimens — v07\.8/,'Typography studio uses the cool palette');
-assert.match(studioCool,/auditKovaFonts/,'Typography studio font diagnostics remain intact');
+assert.match(homepage,/assets\/study-aerial-editorial\.svg/,'Custom conceptual study serves from the site');
+assert.match(editorialCSS,/prefers-reduced-motion:reduce/,'Reduced motion fallback');
+assert.match(editorialCSS,/Final contrast normalization/,'Both light and dark interior hero colors are explicitly set');
 for(const page of ['index','expertise','approach','work','insights','about','contact','privacy']){
-  const html=readFileSync(page+'.html','utf8');
-  assert.match(html,/assets\/site\.css\?v=0837/,'Current cool stylesheet linked on '+page);
-  assert.match(html,/assets\/site\.js\?v=0840/,'Current runtime linked on '+page);
-  assert.match(html,/content="#F5F8FA"/,'Cool device theme on '+page);
+ const html=readFileSync(page+'.html','utf8');
+ assert.match(html,/content="#F6F5F0"/,'Consistent editorial mobile theme '+page);
 }
-console.log('PASS: v07.8 cool paper, concrete, steel and graphite across site, drawings, studio and mobile themes.');
-
-/* v07.8 / guard against warm palette regressions at future releases */
-function parseRGB(color){
-  let raw=color.slice(1);
-  if(raw.length===3||raw.length===4)raw=[...raw].map(ch=>ch+ch).join('');
-  return [0,2,4].map(i=>parseInt(raw.slice(i,i+2),16));
-}
-const semanticErrors=new Set(['#6a3030','#7a4646']);
-for(const item of css.matchAll(/#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})(?![\w-])/gi)){
-  const rgb=parseRGB(item[0]);
-  if(semanticErrors.has(item[0].toLowerCase()))continue;
-  assert.ok(rgb[0]<=rgb[1]+1&&rgb[1]<=rgb[2]+1,
-    'Main website has no beige, olive or warm-grey token: '+item[0]);
-}
-for(const item of css.matchAll(/rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/gi)){
-  const r=Number(item[1]),g=Number(item[2]),b=Number(item[3]);
-  assert.ok(r<=g+1&&g<=b+1,
-    'RGB(A) surfaces follow the cool-grey palette: '+item[0]);
-}
-assert.match(css,/filter:grayscale\(1\) contrast\(1\.05\)/,
-  'Raster architectural backgrounds are neutralised');
-console.log('PASS: site-wide hexadecimal, RGB(A), raster and theme colour audit.');
+console.log('PASS: Swiss editorial layer, local type, conceptual illustration, contrast and mobile theme.');
 
 
 /* v08.0 — mobile gutter retained; overlaid text is forbidden. */
@@ -418,13 +379,13 @@ console.log('PASS: no overlapping content, correct iPhone gutter and single-pane
   swap(panel,'<article>LONG SECOND</article>',()=>firstCallbacks++);
   assert.equal(panel.innerHTML,'<article>FIRST</article>','Old panel remains until exit finishes');
   assert.equal(animations.length,1,'Only outgoing content animates initially');
-  assert.equal(animations[0].options.duration,325,'Outgoing content eases out without a ghost');
+  assert.equal(animations[0].options.duration,200,'Outgoing content eases out without a ghost');
   assert.equal(writes,0,'No DOM replacement during fade-out');
   animations[0].resolve();
   await Promise.resolve();await Promise.resolve();
   assert.equal(panel.innerHTML,'<article>LONG SECOND</article>','New content appears after old is gone');
   assert.equal(animations.length,3,'Incoming fade and height easing run together, after exit');
-  assert.equal(animations[1].options.duration,735,'Long new fade-in is slow and deliberate');
+  assert.equal(animations[1].options.duration,420,'Long new fade-in is slow and deliberate');
   assert.equal(animations[2].frames[1].height,'510px','Panel grows to measured natural height');
   assert.equal(firstCallbacks,0,'Callback waits for complete arrival');
   // A rapid tap during entrance cancels both current animations before
@@ -537,24 +498,27 @@ console.log('PASS: homepage, relevant Expertise links and smooth guide scrolling
 
 const revealSrc=js.slice(js.indexOf('let revealObserver;'),js.indexOf('\nfunction openService'));
 const classes=new Set();
-const section={classList:{add:n=>classes.add(n),toggle:(n,on)=>on?classes.add(n):classes.delete(n)}};
+const section={getBoundingClientRect(){return {top:1200}},classList:{add:n=>classes.add(n),toggle:(n,on)=>on?classes.add(n):classes.delete(n)}};
 const observers=[];
 const setup=vm.runInNewContext(revealSrc+'\nsetupReveals',{
-  reduceMotion:false,
+  reduceMotion:false,window:{innerHeight:844},
   ROOT:{querySelectorAll:()=>[section]},
   IntersectionObserver:class{
     constructor(update,options){Object.assign(this,{update,options});observers.push(this);}
     observe(el){this.target=el;}
+    unobserve(el){this.unobserved=el;}
     disconnect(){this.disconnected=true;}
   }
 });
 setup();
 assert.equal(observers[0].target,section);
-assert.equal(observers[0].options.rootMargin,'24px 0px');
-for(const isIntersecting of [true,false,true,false,true]){
-  observers[0].update([{target:section,isIntersecting}]);
-  assert.equal(classes.has('is-visible'),isIntersecting);
-}
+assert.equal(observers[0].options.rootMargin,'64px 0px');
+assert.equal(classes.has('is-visible'),false);
+observers[0].update([{target:section,isIntersecting:true}]);
+assert.equal(classes.has('is-visible'),true);
+assert.equal(observers[0].unobserved,section,'Visible sections are revealed only once');
+observers[0].update([{target:section,isIntersecting:false}]);
+assert.equal(classes.has('is-visible'),true,'Previously read content remains visible');
 setup();
 assert.ok(observers[0].disconnected);
 let reducedQueries=0;
@@ -563,7 +527,7 @@ vm.runInNewContext(revealSrc+'\nsetupReveals();',{
 });
 assert.equal(reducedQueries,0);
 assert.match(css,/\.reveal:not\(\.is-visible\)\{transition:none!important\}/);
-console.log('PASS: scroll reveals replay in both directions and respect reduced motion.');
+console.log('PASS: one-time reveals, persistent visibility and reduced motion.');
 
 for(const page of ['index','expertise','approach','work','insights','about','contact','privacy']){
   const html=readFileSync(page+'.html','utf8');
@@ -577,14 +541,14 @@ assert.match(expert,/class="context-guide-link" href="insights.html"/);
 assert.match(expert,/href="guides\/site-constraints\.html"/);
 console.log('PASS: consolidated footer, contextual guide links and slower circular transition.');
 
-assert.match(contact,/<p class="form-under">We’ll use your details to respond to your enquiry/);
+assert.match(contact,/<p class="form-under">Your details will be processed by Formspree and received by KOVA/);
 assert.match(contact,/class="form-required">\* Required fields/);
 assert.match(css,/\.contact-message \.contact-aside-note,\s*\.contact-form \.form-under\{[^}]*font-size:15px;[^}]*letter-spacing:normal/);
 
 const workPage=readFileSync('work.html','utf8');
 const workMarkup=workPage.match(/<main\b[^>]*>\s*([\s\S]*?)\s*<\/main>/)[1];
 assert.equal(new vm.Script('renderers.work()').runInContext(context),workMarkup,'Static and enhanced case study match');
-assert.match(workMarkup,/<h1>POPES ROAD,<br><em>TAKANINI\.<\/em><\/h1>/);
+assert.match(workMarkup,/<h1>Popes Road,<br><em>Takanini\.<\/em><\/h1>/);
 assert.match(workMarkup,/Fictional parcel\. The drawing does not depict the Popes Road property/);
 assert.doesNotMatch(workMarkup,/170 Popes|190018|5087656|NA119C\/935/i);
 assert.match(workMarkup,/href="contact\.html" data-route="contact">Discuss a similar site/);
@@ -603,3 +567,22 @@ assert.match(workMarkup,/Resource consent was granted for the townhouse proposal
 assert.match(workMarkup,/boundaries shown on council plans did not match/);
 assert.match(workMarkup,/Resource consent was granted for the extension/);
 assert.match(workMarkup,/Geotechnical advice helped confirm how the extension could be accommodated on the sloping part/);
+
+// Search-readiness: every indexed page is directly accessible, has a unique title,
+// a canonical URL, descriptive metadata, schema and native guide links.
+const searchablePages=["index.html","expertise.html","approach.html","work.html","insights.html","about.html","contact.html","privacy.html","guides/zoning.html","guides/site-constraints.html","guides/resource-vs-building-consent.html","guides/assessment-of-environmental-effects.html","guides/do-i-need-resource-consent.html","guides/subdivision.html","guides/second-dwellings.html","guides/consent-plans-and-reports.html","guides/neighbour-approval.html","guides/consent-time-and-cost.html"];
+const seoTitles=new Set();
+const seoSitemap=readFileSync('sitemap.xml','utf8');
+for(const page of searchablePages){
+ const html=readFileSync(page,'utf8');
+ const title=html.match(/<title>(.*?)<\/title>/s)?.[1];
+ assert.ok(title && !seoTitles.has(title),'Unique descriptive title: '+page); seoTitles.add(title);
+ const canonical='https://skhan2618.github.io/Kova-Planning/'+(page==='index.html'?'':page);
+ assert.ok(html.includes(canonical),'Canonical URL: '+page);
+ assert.ok(seoSitemap.includes('<loc>'+canonical+'</loc>'),'Indexed in sitemap: '+page);
+ assert.match(html,/<meta name="description" content="[^"]{50,}"/,'Description: '+page);
+ const schemas=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+ assert.ok(schemas.length,'Structured data: '+page); schemas.forEach(m=>JSON.parse(m[1]));
+ if(page.startsWith('guides/')) assert.match(html,/<section class="related-guides"[\s\S]*?<a href="[^"]+\.html"/,'Crawlable contextual guide links: '+page);
+}
+console.log('PASS: 18 indexable routes, unique titles, sitemap, structured metadata and contextual links.');
