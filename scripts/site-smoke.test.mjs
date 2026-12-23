@@ -88,7 +88,7 @@ assert.match(contact,/>General Inquiries</,'General enquiries option');
 for(const page of ['index','expertise','approach','work','insights','about','contact','privacy']){
  const html=readFileSync(page+'.html','utf8');
  assert.match(html,/assets\/site\.js\?v=1110/,'Fresh versioned JavaScript on '+page);
- assert.match(html,/assets\/site\.css\?v=1110/,'Fresh versioned styles on '+page);
+ assert.match(html,/assets\/site\.css\?v=1111/,'Fresh versioned styles on '+page);
 }
 console.log('PASS: syntax, seven anatomy controls, ten guide open/return interactions, consent topics, scenarios, approach stages, mobile-safe delegation and versioned assets.');
 const rippleLabels=['Home','Expertise','Our Approach','About'];
