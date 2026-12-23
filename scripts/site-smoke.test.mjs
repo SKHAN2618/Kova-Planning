@@ -87,8 +87,8 @@ assert.equal((insights.match(/href="guides\/[^"]+\.html"/g)||[]).length,10,'Stat
 assert.match(contact,/>General Inquiries</,'General enquiries option');
 for(const page of ['index','expertise','approach','work','insights','about','contact','privacy']){
  const html=readFileSync(page+'.html','utf8');
- assert.match(html,/assets\/site\.js\?v=1000/,'Fresh versioned JavaScript on '+page);
- assert.match(html,/assets\/site\.css\?v=1000/,'Fresh versioned styles on '+page);
+ assert.match(html,/assets\/site\.js\?v=1100/,'Fresh versioned JavaScript on '+page);
+ assert.match(html,/assets\/site\.css\?v=1100/,'Fresh versioned styles on '+page);
 }
 console.log('PASS: syntax, seven anatomy controls, ten guide open/return interactions, consent topics, scenarios, approach stages, mobile-safe delegation and versioned assets.');
 const rippleLabels=['Home','Expertise','Our Approach','About'];
@@ -140,7 +140,7 @@ for(const [i,opacities] of [[0,[1,0]],[1,[0,1]]]){
   assert.equal(animation.keyframes[0].opacity,opacities[0]);
   assert.equal(animation.keyframes[1].opacity,opacities[1]);
   assert.ok(animation.keyframes.every(frame=>Object.keys(frame).join()==='opacity'));
-  assert.equal(animation.options.duration,i===0?170:330);
+  assert.equal(animation.options.duration,i===0?130:270);
 }
 finishFades[1]();
 await new Promise(resolve=>setImmediate(resolve));
@@ -355,12 +355,14 @@ console.log('PASS: 18 indexable routes, unique titles, sitemap, structured metad
 // Design sweep: parity between server-rendered content and enhanced navigation,
 // direct navigation to all useful content, native fallbacks, and no third-party trackers.
 const css=readFileSync('assets/site.css','utf8');
-assert.match(css,/KOVA \/ PLACES IN THE MAKING/);
+assert.match(css,/KOVA \/ MONOCHROME STUDIO/);
 assert.match(css,/prefers-reduced-motion:reduce/);
 assert.match(css,/max-width:640px/);
-assert.match(css,/cover-type/);
-assert.match(homeHtml,/class="home-cover"/);
+assert.match(css,/kova-opening-out/);
+assert.match(css,/gateway-grid/);
+assert.match(homeHtml,/class="home-gateway"/);
 assert.match(homeHtml,/assets\/urban-context\.svg/);
+assert.match(homeHtml,/assets\/built-context\.svg/);
 assert.match(homeHtml,/Conceptual urban imagery/);
 assert.match(homeHtml,/class="home-work/);
 assert.match(homeHtml,/class="home-journal"/);
